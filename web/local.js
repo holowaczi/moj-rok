@@ -3,7 +3,7 @@
 {
   const obj = x => x && typeof x === 'object' && !Array.isArray(x);
   const merge = (a, b) => { const o = { ...a }; for (const k in b) o[k] = obj(b[k]) ? merge(obj(o[k]) ? o[k] : {}, b[k]) : b[k]; return o; };
-  const COL = ['areas', 'habits', 'goals', 'log', 'periods', 'reviews', 'meta'];
+  const COL = ['plan', 'log', 'gym', 'money', 'films', 'proj', 'reviews', 'areas', 'habits', 'goals', 'periods', 'meta'];
   const box = document.getElementById('sys'), $ = i => document.getElementById(i);
   const ios = /iPhone|iPad/.test(navigator.userAgent), installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const subs = []; let data = null;
@@ -28,7 +28,7 @@
     collection: c => ({ onSnapshot: f => { subs.push({ c, f }); setTimeout(() => f(snap(c))); } }),
   };
   const ready = (async () => {
-    data = await change(d => d ? null : { version: 1, docs: seed(Date.now()), saved: Date.now() });
+    data = await change(d => d ? null : { version: 1, docs: {}, saved: Date.now() });
     navigator.storage?.persist?.().catch(() => {});
     return db;
   })();
@@ -63,7 +63,7 @@
   document.addEventListener('click', async e => {
     const a = e.target.closest('[data-sys]')?.dataset.sys; if (!a) return;
     try {
-      if (a === 'open') { await ready; settings(); }
+      if (a === 'open') { await ready; document.getElementById('dlg').close(); settings(); }
       if (a === 'close') box.close();
       if (a === 'save') await backup();
       if (a === 'load' && incoming) { const docs = incoming; incoming = null; data = await change(d => ({ ...d, docs })); fire(); settings(); say('Dane wczytane.'); }
