@@ -3,7 +3,7 @@
 {
   const obj = x => x && typeof x === 'object' && !Array.isArray(x);
   const merge = (a, b) => { const o = { ...a }; for (const k in b) o[k] = obj(b[k]) ? merge(obj(o[k]) ? o[k] : {}, b[k]) : b[k]; return o; };
-  const COL = ['areas', 'habits', 'goals', 'log', 'periods', 'reviews'];
+  const COL = ['areas', 'habits', 'goals', 'log', 'periods', 'reviews', 'meta'];
   const box = document.getElementById('sys'), $ = i => document.getElementById(i);
   const ios = /iPhone|iPad/.test(navigator.userAgent), installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const subs = []; let data = null;
@@ -76,5 +76,7 @@
   ready.then(nag, () => {});
   // Po powrocie do aplikacji pokazujemy to, co mogła zapisać inna karta.
   document.addEventListener('visibilitychange', async () => { if (document.hidden || !data) return; const d = await change(() => null); if (JSON.stringify(d) !== JSON.stringify(data)) { data = d; fire(); } nag(); });
+  // Nowa wersja: odświeżamy od razu, ale nie w trakcie wpisywania.
+  if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { const go = () => document.querySelector('dialog[open]') ? setTimeout(go, 3000) : location.reload(); go(); });
   navigator.serviceWorker?.register('sw.js');
 }
